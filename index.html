@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Гараж в кармане — Цифровой Масляный Консьерж</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a1a2e; --primary-light: #16213e; --accent: #e94560;
+            --accent-glow: rgba(233,69,96,0.3); --green: #00c853; --green-bg: rgba(0,200,83,0.12);
+            --yellow: #ffd600; --yellow-bg: rgba(255,214,0,0.12); --red: #ff1744;
+            --red-bg: rgba(255,23,68,0.12); --blue: #2979ff; --blue-bg: rgba(41,121,255,0.12);
+            --bg: #0f0f1a; --card: #1a1a2e; --card-border: rgba(255,255,255,0.06);
+            --text: #e0e0e0; --text-secondary: #8888a0; --text-muted: #555570;
+            --surface: #222240; --radius: 16px; --radius-sm: 10px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            max-width: 480px; margin: 0 auto; position: relative; overflow-x: hidden;
+        }
+        .screen { display: none; min-height: 100vh; padding-bottom: 90px; animation: fadeIn 0.3s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes slideUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.05);} }
+
+        /* Header */
+        .header { padding:20px 20px 16px; position:sticky; top:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 80%,transparent 100%); z-index:100; }
+        .header-top { display:flex; align-items:center; justify-content:space-between; }
+        .logo { display:flex; align-items:center; gap:10px; }
+        .logo-icon { width:40px; height:40px; background:linear-gradient(135deg,var(--accent),#ff6b8a); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+        .logo-text { font-size:18px; font-weight:700; }
+        .logo-sub { font-size:11px; color:var(--text-secondary); font-weight:400; display:block; }
+        .header-actions { display:flex; gap:8px; }
+        .header-btn { width:40px; height:40px; border-radius:12px; background:var(--surface); border:1px solid var(--card-border); color:var(--text); font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; }
+        .notification-dot { position:absolute; top:8px; right:8px; width:8px; height:8px; background:var(--accent); border-radius:50%; border:2px solid var(--bg); }
+
+        .greeting { padding:0 20px; margin-bottom:20px; }
+        .greeting h1 { font-size:26px; font-weight:800; }
+        .greeting p { color:var(--text-secondary); font-size:14px; margin-top:4px; }
+
+        /* Cards */
+        .card { background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); padding:18px; margin:0 20px 14px; }
+        .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+        .card-title { font-size:15px; font-weight:700; display:flex; align-items:center; gap:8px; }
+        .card-badge { font-size:11px; padding:3px 8px; border-radius:6px; font-weight:600; }
+        .badge-green { background:var(--green-bg); color:var(--green); }
+        .badge-yellow { background:var(--yellow-bg); color:var(--yellow); }
+        .badge-red { background:var(--red-bg); color:var(--red); }
+        .badge-blue { background:var(--blue-bg); color:var(--blue); }
+
+        /* Car Profile */
+        .car-profile-card { background:linear-gradient(135deg,var(--primary-light),var(--card)); border:1px solid var(--card-border); border-radius:var(--radius); padding:20px; margin:0 20px 14px; position:relative; overflow:hidden; }
+        .car-profile-card::after { content:'🚗'; position:absolute; right:-10px; bottom:-10px; font-size:80px; opacity:0.08; }
+        .car-name { font-size:20px; font-weight:800; }
+        .car-details { display:flex; gap:16px; margin-top:8px; font-size:13px; color:var(--text-secondary); }
+        .car-detail { display:flex; align-items:center; gap:4px; }
+        .car-mileage { display:flex; align-items:baseline; gap:6px; margin-top:14px; }
+        .car-mileage-value { font-size:28px; font-weight:800; color:#fff; }
+        .car-mileage-label { font-size:13px; color:var(--text-secondary); }
+        .car-mileage-edit { margin-left:auto; font-size:12px; color:var(--accent); background:none; border:none; cursor:pointer; font-weight:600; }
+
+        /* Health Grid */
+        .health-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .health-item { background:var(--surface); border-radius:var(--radius-sm); padding:14px; position:relative; cursor:pointer; transition:all 0.2s; }
+        .health-item:hover { transform:translateY(-2px); }
+        .health-item-icon { font-size:22px; margin-bottom:8px; }
+        .health-item-name { font-size:12px; color:var(--text-secondary); margin-bottom:4px; }
+        .health-item-status { font-size:13px; font-weight:700; }
+        .health-dot { position:absolute; top:14px; right:14px; width:10px; height:10px; border-radius:50%; }
+        .dot-green { background:var(--green); box-shadow:0 0 8px var(--green); }
+        .dot-yellow { background:var(--yellow); box-shadow:0 0 8px var(--yellow); }
+        .dot-red { background:var(--red); box-shadow:0 0 8px var(--red); }
+        .health-item-remaining { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+        /* Order Button */
+        .order-btn-container { padding:0 20px; margin-bottom:14px; }
+        .order-btn { width:100%; padding:18px; background:linear-gradient(135deg,var(--accent),#ff6b8a); border:none; border-radius:var(--radius); color:#fff; font-size:16px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 4px 20px var(--accent-glow); transition:all 0.3s; }
+        .order-btn:hover { transform:translateY(-2px); box-shadow:0 8px 30px var(--accent-glow); }
+        .order-btn:active { transform:scale(0.98); }
+        .order-btn-price { background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:8px; font-size:14px; }
+
+        /* Timeline */
+        .timeline-item { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--card-border); align-items:center; }
+        .timeline-item:last-child { border-bottom:none; }
+        .timeline-month { min-width:44px; text-align:center; }
+        .timeline-month-name { font-size:12px; color:var(--text-secondary); font-weight:600; }
+        .timeline-month-year { font-size:10px; color:var(--text-muted); }
+        .timeline-dot { width:12px; height:12px; border-radius:50%; border:2px solid; flex-shrink:0; }
+        .timeline-content { flex:1; }
+        .timeline-title { font-size:13px; font-weight:600; }
+        .timeline-desc { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+        .timeline-price { font-size:14px; font-weight:700; white-space:nowrap; }
+
+        /* Piggy Bank */
+        .piggy-card { background:linear-gradient(135deg,#1a237e,#283593); border:1px solid rgba(255,255,255,0.1); border-radius:var(--radius); padding:20px; margin:0 20px 14px; position:relative; overflow:hidden; }
+        .piggy-card::before { content:''; position:absolute; top:-40px; right:-40px; width:120px; height:120px; background:rgba(255,255,255,0.04); border-radius:50%; }
+        .piggy-balance { font-size:32px; font-weight:800; color:#fff; margin:8px 0; }
+        .piggy-label { font-size:13px; color:rgba(255,255,255,0.6); }
+        .piggy-progress-bar { background:rgba(255,255,255,0.1); height:6px; border-radius:3px; margin-top:14px; overflow:hidden; }
+        .piggy-progress-fill { height:100%; background:linear-gradient(90deg,var(--blue),#69f0ae); border-radius:3px; transition:width 0.5s ease; }
+        .piggy-goal { display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.5); margin-top:6px; }
+        .piggy-actions { display:flex; gap:10px; margin-top:16px; }
+        .piggy-btn { flex:1; padding:12px; border-radius:var(--radius-sm); border:none; font-size:13px; font-weight:700; cursor:pointer; }
+        .piggy-btn-primary { background:#fff; color:#1a237e; }
+        .piggy-btn-secondary { background:rgba(255,255,255,0.12); color:#fff; }
+
+        /* Report */
+        .report-card { background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); margin:0 20px 14px; overflow:hidden; }
+        .report-header { padding:16px 18px; display:flex; align-items:center; justify-content:space-between; }
+        .report-date { font-size:13px; font-weight:700; }
+        .report-photos { display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+        .report-photos::-webkit-scrollbar { display:none; }
+        .report-photo { min-width:120px; height:90px; background:var(--surface); display:flex; align-items:center; justify-content:center; font-size:28px; position:relative; }
+        .report-photo-label { position:absolute; bottom:4px; left:4px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff; }
+        .report-footer { padding:14px 18px; display:flex; gap:10px; flex-wrap:wrap; }
+        .report-tag { font-size:11px; padding:4px 10px; border-radius:6px; background:var(--surface); color:var(--text-secondary); }
+
+        /* Order Screen */
+        .order-screen-header { padding:20px; display:flex; align-items:center; gap:14px; }
+        .back-btn { width:40px; height:40px; border-radius:12px; background:var(--surface); border:1px solid var(--card-border); color:var(--text); font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        .order-screen-title { font-size:20px; font-weight:800; }
+        .section-label { padding:0 20px; font-size:14px; font-weight:700; margin-bottom:12px; color:var(--text-secondary); }
+
+        .date-scroll { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding:0 20px 4px; }
+        .date-scroll::-webkit-scrollbar { display:none; }
+        .date-item { min-width:60px; padding:12px 8px; border-radius:var(--radius-sm); background:var(--surface); border:2px solid transparent; text-align:center; cursor:pointer; transition:all 0.2s; }
+        .date-item.selected { border-color:var(--accent); background:rgba(233,69,96,0.1); }
+        .date-item-day { font-size:11px; color:var(--text-secondary); margin-bottom:4px; }
+        .date-item-num { font-size:20px; font-weight:800; }
+        .date-item-month { font-size:10px; color:var(--text-muted); margin-top:2px; }
+
+        .time-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; padding:0 20px; margin-bottom:20px; }
+        .time-item { padding:12px; border-radius:var(--radius-sm); background:var(--surface); border:2px solid transparent; text-align:center; cursor:pointer; font-size:14px; font-weight:600; }
+        .time-item.selected { border-color:var(--accent); background:rgba(233,69,96,0.1); }
+        .time-item.disabled { opacity:0.3; pointer-events:none; }
+
+        .address-input { width:calc(100% - 40px); margin:0 20px 20px; padding:16px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--card-border); color:var(--text); font-size:14px; outline:none; }
+        .address-input:focus { border-color:var(--accent); }
+        .address-input::placeholder { color:var(--text-muted); }
+
+        .order-summary { margin:0 20px 20px; background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius); padding:18px; }
+        .order-summary-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14px; }
+        .order-summary-row.total { border-top:1px solid var(--card-border); margin-top:8px; padding-top:14px; font-weight:800; font-size:16px; }
+        .order-summary-label { color:var(--text-secondary); }
+        .order-summary-included { font-size:12px; color:var(--green); margin-top:12px; line-height:1.6; }
+        .order-confirm-btn { margin:0 20px 30px; width:calc(100% - 40px); padding:18px; background:linear-gradient(135deg,var(--accent),#ff6b8a); border:none; border-radius:var(--radius); color:#fff; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 4px 20px var(--accent-glow); }
+
+        /* Car Screen */
+        .car-image-placeholder { margin:0 20px 20px; height:180px; background:linear-gradient(135deg,var(--surface),var(--card)); border-radius:var(--radius); display:flex; align-items:center; justify-content:center; font-size:64px; }
+        .specs-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 20px; margin-bottom:14px; }
+        .spec-item { background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius-sm); padding:14px; }
+        .spec-label { font-size:11px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.5px; }
+        .spec-value { font-size:14px; font-weight:700; }
+
+        /* History */
+        .history-item { display:flex; align-items:center; gap:14px; padding:16px 20px; border-bottom:1px solid var(--card-border); cursor:pointer; }
+        .history-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+        .history-info { flex:1; }
+        .history-title { font-size:14px; font-weight:600; }
+        .history-sub { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+        .history-price { font-size:14px; font-weight:700; }
+
+        /* Nav Bar */
+        .nav-bar { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:rgba(15,15,26,0.95); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-top:1px solid var(--card-border); display:flex; justify-content:space-around; padding:8px 0; padding-bottom:max(8px,env(safe-area-inset-bottom)); z-index:1000; }
+        .nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 12px; cursor:pointer; border-radius:12px; background:none; border:none; color:var(--text-muted); font-family:inherit; }
+        .nav-item.active { color:var(--accent); }
+        .nav-item-icon { font-size:22px; line-height:1; }
+        .nav-item-label { font-size:10px; font-weight:600; }
+
+        /* Modal */
+        .modal-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:2000; align-items:flex-end; justify-content:center; }
+        .modal-overlay.active { display:flex; }
+        .modal { background:var(--card); border-radius:24px 24px 0 0; width:100%; max-width:480px; max-height:80vh; padding:24px; animation:slideUp 0.3s ease; overflow-y:auto; }
+        .modal-handle { width:40px; height:4px; background:var(--text-muted); border-radius:2px; margin:0 auto 20px; }
+        .modal-title { font-size:20px; font-weight:800; margin-bottom:16px; }
+
+        /* Notifications */
+        .notif-item { padding:16px 20px; border-bottom:1px solid var(--card-border); display:flex; gap:14px; }
+        .notif-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+        .notif-text { flex:1; }
+        .notif-title { font-size:14px; font-weight:600; margin-bottom:4px; }
+        .notif-desc { font-size:12px; color:var(--text-secondary); line-height:1.4; }
+        .notif-time { font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+        /* About */
+        .about-hero { padding:30px 20px; text-align:center; }
+        .about-hero-icon { font-size:60px; margin-bottom:16px; }
+        .about-hero h2 { font-size:22px; font-weight:800; margin-bottom:8px; }
+        .about-hero p { font-size:14px; color:var(--text-secondary); line-height:1.6; max-width:320px; margin:0 auto; }
+        .about-slogan { font-style:italic; color:var(--accent) !important; font-weight:600; margin-top:12px !important; font-size:13px !important; }
+
+        .feature-item { display:flex; gap:14px; padding:16px 20px; align-items:flex-start; }
+        .feature-icon { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; background:var(--surface); }
+        .feature-info h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
+        .feature-info p { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+
+        /* Success */
+        .success-screen { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:var(--bg); z-index:3000; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:40px; }
+        .success-screen.active { display:flex; }
+        .success-icon { font-size:80px; margin-bottom:24px; animation:pulse 1s infinite; }
+        .success-title { font-size:24px; font-weight:800; margin-bottom:8px; }
+        .success-desc { font-size:14px; color:var(--text-secondary); line-height:1.6; margin-bottom:30px; }
+        .success-btn { padding:16px 40px; background:linear-gradient(135deg,var(--accent),#ff6b8a); border:none; border-radius:var(--radius); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+
+        /* Mileage Modal */
+        .mileage-input { width:100%; padding:16px; border-radius:var(--radius-sm); background:var(--surface); border:1px solid var(--card-border); color:var(--text); font-size:24px; font-weight:700; text-align:center; outline:none; margin-bottom:16px; }
+        .mileage-input:focus { border-color:var(--accent); }
+        .modal-btn { width:100%; padding:16px; background:linear-gradient(135deg,var(--accent),#ff6b8a); border:none; border-radius:var(--radius); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+
+        /* Piggy Modal */
+        .amount-presets { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+        .amount-preset { padding:12px; border-radius:var(--radius-sm); background:var(--surface); border:2px solid transparent; text-align:center; cursor:pointer; font-size:14px; font-weight:700; }
+        .amount-preset.selected { border-color:var(--accent); background:rgba(233,69,96,0.1); }
+
+        .tab-bar { display:flex; gap:4px; padding:0 20px; margin-bottom:16px; }
+        .tab-item { flex:1; padding:10px; text-align:center; border-radius:var(--radius-sm); font-size:13px; font-weight:600; cursor:pointer; background:var(--surface); color:var(--text-secondary); border:none; font-family:inherit; }
+        .tab-item.active { background:var(--accent); color:#fff; }
+
+        .empty-state { text-align:center; padding:60px 40px; }
+        .empty-state-icon { font-size:48px; margin-bottom:16px; opacity:0.5; }
+        .empty-state-text { font-size:14px; color:var(--text-muted); }
+
+        .scroll-section { padding:0 20px; margin-bottom:20px; }
+    </style>
+</head>
+<body>
+
+<!-- ==================== ГЛАВНЫЙ ЭКРАН ==================== -->
+<div class="screen active" id="screen-home">
+    <div class="header">
+        <div class="header-top">
+            <div class="logo">
+                <div class="logo-icon">🔧</div>
+                <div>
+                    <div class="logo-text">Гараж в кармане</div>
+                    <span class="logo-sub">Масляный консьерж</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-btn" onclick="showScreen('screen-notifications')">
+                    🔔
+                    <div class="notification-dot"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="greeting">
+        <h1>Привет, Алексей 👋</h1>
+        <p>Ваш автомобиль в хорошей форме</p>
+    </div>
+
+    <!-- Профиль авто -->
+    <div class="car-profile-card" onclick="showScreen('screen-car')">
+        <div class="car-name">Hyundai Solaris</div>
+        <div class="car-details">
+            <div class="car-detail">📅 2019</div>
+            <div class="car-detail">⚙️ 1.6 AT</div>
+            <div class="car-detail">🏷️ А 777 АА</div>
+        </div>
+        <div class="car-mileage">
+            <div class="car-mileage-value" id="mileage-display">67 450</div>
+            <div class="car-mileage-label">км пробега</div>
+            <button class="car-mileage-edit" onclick="event.stopPropagation(); showMileageModal()">Обновить ↗</button>
+        </div>
+    </div>
+
+    <!-- Кнопка заказа -->
+    <div class="order-btn-container">
+        <button class="order-btn" onclick="showScreen('screen-order')">
+            🚐 Вызвать мастера <span class="order-btn-price">2 000 ₽</span>
+        </button>
+    </div>
+
+    <!-- Светофор здоровья -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">🚦 Здоровье авто</div>
+            <span class="card-badge badge-yellow">2 замечания</span>
+        </div>
+        <div class="health-grid">
+            <div class="health-item" onclick="showHealthDetail('oil')">
+                <div class="health-dot dot-yellow"></div>
+                <div class="health-item-icon">🛢️</div>
+                <div class="health-item-name">Моторное масло</div>
+                <div class="health-item-status" style="color:var(--yellow)">Скоро замена</div>
+                <div class="health-item-remaining">Осталось ~1 200 км</div>
+            </div>
+            <div class="health-item" onclick="showHealthDetail('coolant')">
+                <div class="health-dot dot-green"></div>
+                <div class="health-item-icon">❄️</div>
+                <div class="health-item-name">Антифриз</div>
+                <div class="health-item-status" style="color:var(--green)">В норме</div>
+                <div class="health-item-remaining">-36°C, плотность ОК</div>
+            </div>
+            <div class="health-item" onclick="showHealthDetail('brake')">
+                <div class="health-dot dot-red"></div>
+                <div class="health-item-icon">🛑</div>
+                <div class="health-item-name">Тормозная жидкость</div>
+                <div class="health-item-status" style="color:var(--red)">Замена!</div>
+                <div class="health-item-remaining">Влага > 3%, критично</div>
+            </div>
+            <div class="health-item" onclick="showHealthDetail('battery')">
+                <div class="health-dot dot-green"></div>
+                <div class="health-item-icon">🔋</div>
+                <div class="health-item-name">АКБ</div>
+                <div class="health-item-status" style="color:var(--green)">В норме</div>
+                <div class="health-item-remaining">12.6V, ёмкость 92%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Прогноз расходов -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📊 Прогноз расходов</div>
+            <span class="card-badge badge-blue">6 мес</span>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-month">
+                <div class="timeline-month-name">Июл</div>
+                <div class="timeline-month-year">2025</div>
+            </div>
+            <div class="timeline-dot" style="border-color:var(--red); background:var(--red-bg);"></div>
+            <div class="timeline-content">
+                <div class="timeline-title">Замена тормозной жидкости</div>
+                <div class="timeline-desc">DOT-4, критичный уровень влаги</div>
+                        </div>
+            <div class="timeline-price" style="color:var(--red)">~1 200 ₽</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-month">
+                <div class="timeline-month-name">Авг</div>
+                <div class="timeline-month-year">2025</div>
+            </div>
+            <div class="timeline-dot" style="border-color:var(--yellow); background:var(--yellow-bg);"></div>
+            <div class="timeline-content">
+                <div class="timeline-title">Замена масла + фильтры</div>
+                <div class="timeline-desc">Shell 5W-30, масляный + воздушный</div>
+            </div>
+            <div class="timeline-price" style="color:var(--yellow)">~4 500 ₽</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-month">
+                <div class="timeline-month-name">Окт</div>
+                <div class="timeline-month-year">2025</div>
+            </div>
+            <div class="timeline-dot" style="border-color:var(--green); background:var(--green-bg);"></div>
+            <div class="timeline-content">
+                <div class="timeline-title">Замена салонного фильтра</div>
+                <div class="timeline-desc">Перед зимним сезоном</div>
+            </div>
+            <div class="timeline-price" style="color:var(--green)">~600 ₽</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-month">
+                <div class="timeline-month-name">Дек</div>
+                <div class="timeline-month-year">2025</div>
+            </div>
+            <div class="timeline-dot" style="border-color:var(--blue); background:var(--blue-bg);"></div>
+            <div class="timeline-content">
+                <div class="timeline-title">Проверка антифриза</div>
+                <div class="timeline-desc">Контроль плотности перед морозами</div>
+            </div>
+            <div class="timeline-price" style="color:var(--blue)">0 ₽</div>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-month">
+                <div class="timeline-month-name">Янв</div>
+                <div class="timeline-month-year">2026</div>
+            </div>
+            <div class="timeline-dot" style="border-color:var(--yellow); background:var(--yellow-bg);"></div>
+            <div class="timeline-content">
+                <div class="timeline-title">Замена масла + фильтры</div>
+                <div class="timeline-desc">По пробегу ~77 000 км</div>
+            </div>
+            <div class="timeline-price" style="color:var(--yellow)">~4 500 ₽</div>
+        </div>
+    </div>
+
+    <!-- Последний фотоотчёт -->
+    <div class="report-card">
+        <div class="report-header">
+            <div class="report-date">📸 Отчёт от 15 мая 2025</div>
+            <span class="card-badge badge-green">✓ Готово</span>
+        </div>
+        <div class="report-photos">
+            <div class="report-photo">🛢️<div class="report-photo-label">Старое масло</div></div>
+            <div class="report-photo">✨<div class="report-photo-label">Новое масло</div></div>
+            <div class="report-photo">🔍<div class="report-photo-label">Фильтр масл.</div></div>
+            <div class="report-photo">💨<div class="report-photo-label">Фильтр возд.</div></div>
+            <div class="report-photo">📋<div class="report-photo-label">Чек закупки</div></div>
+        </div>
+        <div class="report-footer">
+            <span class="report-tag">Shell HX8 5W-30</span>
+            <span class="report-tag">Пробег: 62 400 км</span>
+            <span class="report-tag">Вакуумная замена</span>
+            <span class="report-tag">Мастер: Дмитрий</span>
+        </div>
+    </div>
+
+    <!-- Копилка -->
+    <div class="piggy-card">
+        <div class="piggy-label">🐷 Копилка на обслуживание</div>
+        <div class="piggy-balance" id="piggy-balance">3 200 ₽</div>
+        <div class="piggy-progress-bar">
+            <div class="piggy-progress-fill" id="piggy-fill" style="width:29%"></div>
+        </div>
+        <div class="piggy-goal">
+            <span>Накоплено 29%</span>
+            <span>Цель: 10 800 ₽ (до янв 2026)</span>
+        </div>
+        <div class="piggy-actions">
+            <button class="piggy-btn piggy-btn-primary" onclick="showPiggyModal()">Пополнить</button>
+            <button class="piggy-btn piggy-btn-secondary" onclick="showScreen('screen-piggy')">Подробнее</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН ЗАКАЗА ==================== -->
+<div class="screen" id="screen-order">
+    <div class="order-screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+        <div class="order-screen-title">Вызвать мастера</div>
+    </div>
+
+    <div class="section-label">📅 Выберите дату</div>
+    <div class="date-scroll" id="date-scroll"></div>
+    <div style="height:20px"></div>
+
+    <div class="section-label">🕐 Выберите время</div>
+    <div class="time-grid">
+        <div class="time-item disabled">08:00</div>
+        <div class="time-item" onclick="selectTime(this)">09:00</div>
+        <div class="time-item" onclick="selectTime(this)">10:00</div>
+        <div class="time-item selected" onclick="selectTime(this)">11:00</div>
+        <div class="time-item" onclick="selectTime(this)">12:00</div>
+        <div class="time-item" onclick="selectTime(this)">13:00</div>
+        <div class="time-item" onclick="selectTime(this)">14:00</div>
+        <div class="time-item" onclick="selectTime(this)">15:00</div>
+        <div class="time-item" onclick="selectTime(this)">16:00</div>
+        <div class="time-item" onclick="selectTime(this)">17:00</div>
+        <div class="time-item" onclick="selectTime(this)">18:00</div>
+        <div class="time-item" onclick="selectTime(this)">19:00</div>
+    </div>
+
+    <div class="section-label">📍 Адрес</div>
+    <input class="address-input" type="text" placeholder="Где стоит автомобиль?" value="ул. Ленина, д. 42, двор">
+
+    <div class="section-label">💬 Комментарий</div>
+    <input class="address-input" type="text" placeholder="Например: машина у 2-го подъезда" style="margin-bottom:20px">
+
+    <div class="section-label">🔧 Что включено</div>
+    <div class="order-summary">
+        <div class="order-summary-row">
+            <span class="order-summary-label">Выезд мастера</span>
+            <span>Бесплатно</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Вакуумная замена масла</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Замена масляного фильтра</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Замена воздушного фильтра</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Замена салонного фильтра</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Диагностика жидкостей</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Фотоотчёт</span>
+            <span>Включено</span>
+        </div>
+        <div class="order-summary-row total">
+            <span>Услуга «под ключ»</span>
+            <span>2 000 ₽</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Масло Shell HX8 5W-30, 4л</span>
+            <span>2 450 ₽</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Фильтр масляный</span>
+            <span>380 ₽</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Фильтр воздушный</span>
+            <span>520 ₽</span>
+        </div>
+        <div class="order-summary-row">
+            <span class="order-summary-label">Фильтр салонный</span>
+            <span>440 ₽</span>
+        </div>
+        <div class="order-summary-row total">
+            <span>ИТОГО</span>
+            <span>5 790 ₽</span>
+        </div>
+        <div class="order-summary-included">
+            ✓ Расходники по цене закупа — без наценки<br>
+            ✓ Чеки и сертификаты предоставляются<br>
+            ✓ Оплата после завершения работы<br>
+            ✓ Можно списать из копилки: 3 200 ₽
+        </div>
+    </div>
+
+    <button class="order-confirm-btn" onclick="confirmOrder()">Подтвердить заказ — 5 790 ₽</button>
+</div>
+
+<!-- ==================== ЭКРАН ПРОФИЛЯ АВТО ==================== -->
+<div class="screen" id="screen-car">
+    <div class="order-screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+        <div class="order-screen-title">Мой автомобиль</div>
+    </div>
+
+    <div class="car-image-placeholder">🚗</div>
+
+    <div class="specs-grid">
+        <div class="spec-item">
+            <div class="spec-label">Марка / Модель</div>
+            <div class="spec-value">Hyundai Solaris</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">Год выпуска</div>
+            <div class="spec-value">2019</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">Двигатель</div>
+            <div class="spec-value">1.6 MPI (123 л.с.)</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">КПП</div>
+            <div class="spec-value">АКПП 6-ст.</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">VIN</div>
+            <div class="spec-value">Z94C***********</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">Гос. номер</div>
+            <div class="spec-value">А 777 АА 36</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">Масло</div>
+            <div class="spec-value">5W-30 API SN+</div>
+        </div>
+        <div class="spec-item">
+            <div class="spec-label">Объём масла</div>
+            <div class="spec-value">3.6 л (с фильтром)</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📝 Рекомендации производителя</div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+            • Замена масла: каждые <b style="color:var(--text)">10 000 км</b> или <b style="color:var(--text)">12 месяцев</b><br>
+            • Масляный фильтр: <b style="color:var(--text)">при каждой замене масла</b><br>
+            • Воздушный фильтр: каждые <b style="color:var(--text)">15 000 км</b><br>
+            • Салонный фильтр: каждые <b style="color:var(--text)">15 000 км</b><br>
+            • Тормозная жидкость: каждые <b style="color:var(--text)">2 года</b><br>
+            • Антифриз: каждые <b style="color:var(--text)">6 лет / 90 000 км</b>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">🔧 Совместимые масла</div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+            ✅ Shell Helix HX8 5W-30 — <span style="color:var(--green)">рекомендуем</span><br>
+            ✅ Mobil 1 ESP 5W-30<br>
+            ✅ Castrol Magnatec 5W-30 A5<br>
+            ✅ Liqui Moly Special Tec AA 5W-30<br>
+            ⚠️ Не использовать 5W-40 и выше
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН ИСТОРИИ ==================== -->
+<div class="screen" id="screen-history">
+    <div class="order-screen-header">
+        <div class="order-screen-title" style="margin-left:6px;">📋 История обслуживания</div>
+    </div>
+
+    <div class="tab-bar">
+        <button class="tab-item active" onclick="switchTab(this, 'history-all')">Все</button>
+        <button class="tab-item" onclick="switchTab(this, 'history-oil')">Масло</button>
+        <button class="tab-item" onclick="switchTab(this, 'history-diag')">Диагностика</button>
+    </div>
+
+    <div id="history-all">
+        <div class="history-item" onclick="showReportModal()">
+            <div class="history-icon" style="background:var(--yellow-bg)">🛢️</div>
+            <div class="history-info">
+                <div class="history-title">Замена масла + 3 фильтра</div>
+                <div class="history-sub">15 мая 2025 · 62 400 км</div>
+            </div>
+            <div class="history-price">5 340 ₽</div>
+        </div>
+        <div class="history-item">
+            <div class="history-icon" style="background:var(--blue-bg)">🔍</div>
+            <div class="history-info">
+                <div class="history-title">Диагностика жидкостей</div>
+                <div class="history-sub">15 мая 2025 · 62 400 км</div>
+            </div>
+            <div class="history-price" style="color:var(--green)">0 ₽</div>
+        </div>
+        <div class="history-item">
+            <div class="history-icon" style="background:var(--green-bg)">🛢️</div>
+            <div class="history-info">
+                <div class="history-title">Замена масла + масляный фильтр</div>
+                <div class="history-sub">12 ноября 2024 · 52 100 км</div>
+            </div>
+            <div class="history-price">4 200 ₽</div>
+        </div>
+        <div class="history-item">
+            <div class="history-icon" style="background:var(--blue-bg)">🔍</div>
+            <div class="history-info">
+                <div class="history-title">Диагностика жидкостей</div>
+                <div class="history-sub">12 ноября 2024 · 52 100 км</div>
+            </div>
+            <div class="history-price" style="color:var(--green)">0 ₽</div>
+        </div>
+        <div class="history-item">
+            <div class="history-icon" style="background:var(--yellow-bg)">🛢️</div>
+            <div class="history-info">
+                <div class="history-title">Замена масла + 3 фильтра</div>
+                <div class="history-sub">3 мая 2024 · 42 000 км</div>
+            </div>
+            <div class="history-price">4 980 ₽</div>
+        </div>
+        <div class="history-item">
+            <div class="history-icon" style="background:var(--red-bg)">🛑</div>
+            <div class="history-info">
+                <div class="history-title">Замена тормозной жидкости</div>
+                <div class="history-sub">3 мая 2024 · 42 000 км · Направлен на СТО «АвтоМастер»</div>
+            </div>
+            <div class="history-price">1 800 ₽</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН КОПИЛКИ ==================== -->
+<div class="screen" id="screen-piggy">
+    <div class="order-screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+        <div class="order-screen-title">🐷 Копилка</div>
+    </div>
+
+    <div class="piggy-card">
+        <div class="piggy-label">Накоплено</div>
+        <div class="piggy-balance" id="piggy-balance-detail">3 200 ₽</div>
+        <div class="piggy-progress-bar">
+            <div class="piggy-progress-fill" id="piggy-fill-detail" style="width:29%"></div>
+        </div>
+        <div class="piggy-goal">
+            <span>29%</span>
+            <span>Цель: 10 800 ₽</span>
+        </div>
+        <div class="piggy-actions">
+            <button class="piggy-btn piggy-btn-primary" onclick="showPiggyModal()">+ Пополнить</button>
+            <button class="piggy-btn piggy-btn-secondary">Изменить цель</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">💡 Зачем копилка?</div>
+        </div>
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+            Откладывайте понемногу каждый месяц — и обслуживание авто никогда не станет неожиданным ударом по бюджету.<br><br>
+            <b style="color:var(--text)">🔒 Заморозка цен:</b> Предзаказав расходники заранее, вы фиксируете текущую цену. Даже если через полгода масло подорожает — вы заплатите по старой цене.<br><br>
+            <b style="color:var(--text)">📦 Предзаказ:</b> Мы закупим ваши расходники заранее и сохраним до даты обслуживания.
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📜 История пополнений</div>
+        </div>
+        <div class="history-item" style="padding:12px 0; margin:0;">
+            <div class="history-icon" style="background:var(--green-bg)">💰</div>
+            <div class="history-info">
+                <div class="history-title">Пополнение</div>
+                <div class="history-sub">10 июня 2025</div>
+            </div>
+            <div class="history-price" style="color:var(--green)">+1 000 ₽</div>
+        </div>
+        <div class="history-item" style="padding:12px 0; margin:0;">
+            <div class="history-icon" style="background:var(--green-bg)">💰</div>
+            <div class="history-info">
+                <div class="history-title">Пополнение</div>
+                <div class="history-sub">15 мая 2025</div>
+            </div>
+            <div class="history-price" style="color:var(--green)">+1 200 ₽</div>
+        </div>
+        <div class="history-item" style="padding:12px 0; margin:0;">
+            <div class="history-icon" style="background:var(--green-bg)">💰</div>
+            <div class="history-info">
+                <div class="history-title">Пополнение</div>
+                <div class="history-sub">20 апреля 2025</div>
+            </div>
+            <div class="history-price" style="color:var(--green)">+1 000 ₽</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН УВЕДОМЛЕНИЙ ==================== -->
+<div class="screen" id="screen-notifications">
+    <div class="order-screen-header">
+        <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+        <div class="order-screen-title">🔔 Уведомления</div>
+    </div>
+
+    <div class="notif-item">
+        <div class="notif-icon" style="background:var(--red-bg)">🛑</div>
+        <div class="notif-text">
+            <div class="notif-title">Тормозная жидкость — критично!</div>
+            <div class="notif-desc">Уровень влаги >3%. Рекомендуем заменить в ближайшие 2 недели. Можем направить к партнёру-СТО.</div>
+            <div class="notif-time">Сегодня, 10:30</div>
+        </div>
+    </div>
+    <div class="notif-item">
+        <div class="notif-icon" style="background:var(--yellow-bg)">🛢️</div>
+        <div class="notif-text">
+            <div class="notif-title">Замена масла через ~1 200 км</div>
+            <div class="notif-desc">При текущем пробеге замена потребуется примерно через 2–3 недели. Запланируйте визит мастера.</div>
+            <div class="notif-time">Вчера, 18:00</div>
+        </div>
+    </div>
+    <div class="notif-item">
+        <div class="notif-icon" style="background:var(--green-bg)">✅</div>
+        <div class="notif-text">
+            <div class="notif-title">Заказ выполнен</div>
+            <div class="notif-desc">Замена масла и фильтров успешно завершена. Фотоотчёт доступен в приложении.</div>
+            <div class="notif-time">15 мая, 14:22</div>
+        </div>
+    </div>
+    <div class="notif-item">
+        <div class="notif-icon" style="background:var(--blue-bg)">🐷</div>
+        <div class="notif-text">
+            <div class="notif-title">Копилка пополнена</div>
+            <div class="notif-desc">+1 000 ₽ зачислено. Баланс: 3 200 ₽. До цели осталось 7 600 ₽.</div>
+            <div class="notif-time">10 июня, 09:15</div>
+        </div>
+    </div>
+    <div class="notif-item">
+        <div class="notif-icon" style="background:var(--yellow-bg)">💰</div>
+        <div class="notif-text">
+            <div class="notif-title">Цена на Shell HX8 выросла на 8%</div>
+            <div class="notif-desc">Хотите зафиксировать текущую цену через предзаказ? Оплатите масло заранее из копилки.</div>
+            <div class="notif-time">5 июня, 12:00</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН О СЕРВИСЕ ==================== -->
+<div class="screen" id="screen-about">
+    <div class="order-screen-header">
+        <div class="order-screen-title" style="margin-left:6px;">О сервисе</div>
+    </div>
+
+    <div class="about-hero">
+        <div class="about-hero-icon">🚐</div>
+        <h2>Гараж в кармане</h2>
+        <p>Мобильный сервис по обслуживанию технических жидкостей вашего автомобиля. Приедем, заменим, отчитаемся — вам даже не нужно выходить из дома.</p>
+        <p class="about-slogan">«Мы заботимся о вашей машине, пока вы заботитесь о своей жизни»</p>
+    </div>
+
+    <div class="section-label">✨ Что включено в услугу за 2 000 ₽</div>
+    <div class="feature-item">
+        <div class="feature-icon">🚐</div>
+        <div class="feature-info">
+            <h4>Выезд к вам</h4>
+            <p>Мастер приезжает на оборудованном Lada Largus в удобное вам время и место</p>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">🛢️</div>
+        <div class="feature-info">
+            <h4>Вакуумная замена масла</h4>
+            <p>Чисто, быстро, без снятия защиты. Полная откачка через щуп за 15 минут</p>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">🔧</div>
+        <div class="feature-info">
+            <h4>Замена 3 фильтров бесплатно</h4>
+            <p>Масляный, воздушный и салонный — меняем в рамках услуги без доплаты за работу</p>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-info">
+            <h4>Диагностика жидкостей</h4>
+            <p>Проверяем антифриз рефрактометром, тормозную жидкость тестером, АКБ нагрузочной вилкой</p>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">📸</div>
+        <div class="feature-info">
+            <h4>Фотоотчёт</h4>
+            <p>Каждый этап работы фиксируется. Отчёт с фото и замерами — в приложении навсегда</p>
+        </div>
+    </div>
+    <div class="feature-item">
+        <div class="feature-icon">🧾</div>
+        <div class="feature-info">
+            <h4>Честная цена на расходники</h4>
+            <p>Масло и запчасти — по цене закупа без наценки. Предоставляем чеки и сертификаты</p>
+        </div>
+    </div>
+
+    <div class="section-label" style="margin-top:10px;">🤝 Партнёрство с СТО</div>
+    <div class="card">
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+                        Мы работаем в связке с автосервисами города.<br><br>
+            🔹 Если при диагностике находим серьёзную проблему — направляем вас к проверенному партнёру<br>
+            🔹 СТО не хочет заниматься «мелочью» вроде масла — направляет к нам<br>
+            🔹 Все выигрывают: вы получаете качественный сервис, СТО — свободные подъёмники, мы — лояльных клиентов
+        </div>
+    </div>
+
+    <div class="section-label" style="margin-top:10px;">📊 Экономика прозрачности</div>
+    <div class="card">
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.7;">
+            <b style="color:var(--text)">Наша модель:</b><br><br>
+            💰 Услуга замены — фиксированные <b style="color:var(--accent)">2 000 ₽</b><br>
+            📦 Расходники — <b style="color:var(--green)">по цене закупа</b> (0% наценки)<br>
+            🧾 Чеки от поставщиков — предоставляем всегда<br><br>
+            <b style="color:var(--text)">Сравните:</b><br>
+            🏪 Обычный автосервис: наценка на масло 30–80%, «за работу» 800–1500 ₽, ожидание 1–3 часа<br>
+            🚐 Наш сервис: 0% наценки, выезд к вам, 30 минут, фотоотчёт
+        </div>
+    </div>
+
+    <div class="section-label" style="margin-top:10px;">❓ Частые вопросы</div>
+    <div class="card" style="cursor:pointer" onclick="this.querySelector('.faq-answer').style.display = this.querySelector('.faq-answer').style.display === 'block' ? 'none' : 'block'">
+        <div style="font-size:14px; font-weight:700;">Вакуумная замена — это надёжно?</div>
+        <div class="faq-answer" style="display:none; font-size:13px; color:var(--text-secondary); line-height:1.6; margin-top:10px;">
+            Да! Вакуумный метод откачивает масло через щуп и извлекает 95–98% старого масла — не хуже, чем через пробку. Метод используется у официальных дилеров BMW, Mercedes, Audi. Мы покажем вам объём откачанного масла — вы убедитесь сами.
+        </div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="this.querySelector('.faq-answer').style.display = this.querySelector('.faq-answer').style.display === 'block' ? 'none' : 'block'">
+        <div style="font-size:14px; font-weight:700;">Нужно ли мне присутствовать?</div>
+        <div class="faq-answer" style="display:none; font-size:13px; color:var(--text-secondary); line-height:1.6; margin-top:10px;">
+            Не обязательно. Достаточно открыть капот и разблокировать авто — например, с брелока из окна. Мастер выполнит все работы, а вы получите фотоотчёт в приложение.
+        </div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="this.querySelector('.faq-answer').style.display = this.querySelector('.faq-answer').style.display === 'block' ? 'none' : 'block'">
+        <div style="font-size:14px; font-weight:700;">Какие авто обслуживаете?</div>
+        <div class="faq-answer" style="display:none; font-size:13px; color:var(--text-secondary); line-height:1.6; margin-top:10px;">
+            80% автопарка города: Hyundai, Kia, Toyota, Volkswagen, Skoda, Renault, Lada и другие модели с масляным щупом. Если ваша модель специфична — уточним при заказе и честно скажем, если не сможем помочь.
+        </div>
+    </div>
+    <div class="card" style="cursor:pointer" onclick="this.querySelector('.faq-answer').style.display = this.querySelector('.faq-answer').style.display === 'block' ? 'none' : 'block'">
+        <div style="font-size:14px; font-weight:700;">Что если на улице −30°C?</div>
+        <div class="faq-answer" style="display:none; font-size:13px; color:var(--text-secondary); line-height:1.6; margin-top:10px;">
+            В сильные морозы мы работаем в тёплых боксах партнёрских СТО или на подземных паркингах. Выберите удобный вариант при заказе — мы подстроимся.
+        </div>
+    </div>
+
+    <div style="text-align:center; padding:30px 20px 20px; font-size:12px; color:var(--text-muted); line-height:1.6;">
+        Гараж в кармане © 2025<br>
+        Цифровой Масляный Консьерж<br>
+        Fluid-as-a-Service 🚐
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ ==================== -->
+<div class="screen" id="screen-profile">
+    <div class="order-screen-header">
+        <div class="order-screen-title" style="margin-left:6px;">👤 Профиль</div>
+    </div>
+
+    <div style="text-align:center; padding:20px;">
+        <div style="width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#ff6b8a); display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 14px;">АК</div>
+        <div style="font-size:20px; font-weight:800;">Алексей Козлов</div>
+        <div style="font-size:14px; color:var(--text-secondary); margin-top:4px;">+7 (900) 123-45-67</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">Клиент с апреля 2024</div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">📊 Статистика</div>
+        </div>
+        <div class="specs-grid" style="padding:0; margin:0;">
+            <div class="spec-item" style="margin:0;">
+                <div class="spec-label">Обслуживаний</div>
+                <div class="spec-value" style="font-size:24px; color:var(--accent);">6</div>
+            </div>
+            <div class="spec-item" style="margin:0;">
+                <div class="spec-label">Потрачено</div>
+                <div class="spec-value" style="font-size:24px;">28 320 ₽</div>
+            </div>
+            <div class="spec-item" style="margin:0;">
+                <div class="spec-label">Сэкономлено</div>
+                <div class="spec-value" style="font-size:24px; color:var(--green);">~8 400 ₽</div>
+            </div>
+            <div class="spec-item" style="margin:0;">
+                <div class="spec-label">Время в сервисе</div>
+                <div class="spec-value" style="font-size:24px;">0 ч 🎉</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showScreen('screen-car')">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div style="font-size:24px;">🚗</div>
+            <div style="flex:1;">
+                <div style="font-size:14px; font-weight:700;">Hyundai Solaris</div>
+                <div style="font-size:12px; color:var(--text-secondary);">А 777 АА · 67 450 км</div>
+            </div>
+            <div style="color:var(--text-muted);">→</div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showScreen('screen-piggy')">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div style="font-size:24px;">🐷</div>
+            <div style="flex:1;">
+                <div style="font-size:14px; font-weight:700;">Копилка</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Баланс: 3 200 ₽</div>
+            </div>
+            <div style="color:var(--text-muted);">→</div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer;" onclick="showScreen('screen-about')">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div style="font-size:24px;">ℹ️</div>
+            <div style="flex:1;">
+                <div style="font-size:14px; font-weight:700;">О сервисе</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Как мы работаем, FAQ</div>
+            </div>
+            <div style="color:var(--text-muted);">→</div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div style="font-size:24px;">📞</div>
+            <div style="flex:1;">
+                <div style="font-size:14px; font-weight:700;">Связаться с нами</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Телефон, мессенджеры</div>
+            </div>
+            <div style="color:var(--text-muted);">→</div>
+        </div>
+    </div>
+
+    <div class="card" style="cursor:pointer;">
+        <div style="display:flex; align-items:center; gap:14px;">
+            <div style="font-size:24px;">⚙️</div>
+            <div style="flex:1;">
+                <div style="font-size:14px; font-weight:700;">Настройки</div>
+                <div style="font-size:12px; color:var(--text-secondary);">Уведомления, данные</div>
+            </div>
+            <div style="color:var(--text-muted);">→</div>
+        </div>
+    </div>
+
+    <div style="padding:20px; text-align:center;">
+        <button style="background:none; border:none; color:var(--accent); font-size:14px; font-weight:600; cursor:pointer; padding:12px;">Выйти из аккаунта</button>
+    </div>
+</div>
+
+<!-- ==================== ЭКРАН УСПЕХА ==================== -->
+<div class="success-screen" id="success-screen">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Заказ оформлен!</div>
+    <div class="success-desc">
+        Мастер Дмитрий приедет к вам<br>
+        <b id="success-date">завтра в 11:00</b><br><br>
+        📍 ул. Ленина, д. 42, двор<br><br>
+        Вам придёт напоминание за час.<br>
+        Просто откройте капот и разблокируйте авто — остальное сделаем мы.
+    </div>
+    <button class="success-btn" onclick="closeSuccess()">Отлично 👍</button>
+</div>
+
+<!-- ==================== МОДАЛЬНОЕ: ПРОБЕГ ==================== -->
+<div class="modal-overlay" id="modal-mileage">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-title">📏 Обновить пробег</div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+            Актуальный пробег помогает точнее прогнозировать замены и напоминать вовремя.
+        </p>
+        <input class="mileage-input" type="number" id="mileage-input" placeholder="67450" value="67450">
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:16px; text-align:center;">
+            Последнее обновление: 20 июня 2025
+        </p>
+        <button class="modal-btn" onclick="saveMileage()">Сохранить</button>
+        <button style="width:100%; padding:14px; background:none; border:none; color:var(--text-secondary); font-size:14px; cursor:pointer; margin-top:8px;" onclick="closeModal('modal-mileage')">Отмена</button>
+    </div>
+</div>
+
+<!-- ==================== МОДАЛЬНОЕ: ПОПОЛНЕНИЕ КОПИЛКИ ==================== -->
+<div class="modal-overlay" id="modal-piggy">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-title">🐷 Пополнить копилку</div>
+        <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+            Выберите сумму или введите свою. Средства можно будет использовать при оплате следующего обслуживания.
+        </p>
+        <div class="amount-presets">
+            <div class="amount-preset" onclick="selectAmount(this, 500)">500 ₽</div>
+            <div class="amount-preset selected" onclick="selectAmount(this, 1000)">1 000 ₽</div>
+            <div class="amount-preset" onclick="selectAmount(this, 2000)">2 000 ₽</div>
+            <div class="amount-preset" onclick="selectAmount(this, 3000)">3 000 ₽</div>
+            <div class="amount-preset" onclick="selectAmount(this, 5000)">5 000 ₽</div>
+            <div class="amount-preset" onclick="selectAmount(this, 0)">Другая</div>
+        </div>
+        <input class="mileage-input" type="number" id="piggy-amount-input" placeholder="1000" value="1000" style="font-size:20px;">
+        <button class="modal-btn" onclick="addToPiggy()">Пополнить</button>
+        <button style="width:100%; padding:14px; background:none; border:none; color:var(--text-secondary); font-size:14px; cursor:pointer; margin-top:8px;" onclick="closeModal('modal-piggy')">Отмена</button>
+    </div>
+</div>
+
+<!-- ==================== МОДАЛЬНОЕ: ДЕТАЛИ ЗДОРОВЬЯ ==================== -->
+<div class="modal-overlay" id="modal-health">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-title" id="health-modal-title">🛢️ Моторное масло</div>
+        <div id="health-modal-content"></div>
+        <button style="width:100%; padding:14px; background:none; border:none; color:var(--text-secondary); font-size:14px; cursor:pointer; margin-top:12px;" onclick="closeModal('modal-health')">Закрыть</button>
+    </div>
+</div>
+
+<!-- ==================== МОДАЛЬНОЕ: ФОТООТЧЁТ ==================== -->
+<div class="modal-overlay" id="modal-report">
+    <div class="modal">
+        <div class="modal-handle"></div>
+        <div class="modal-title">📸 Фотоотчёт — 15.05.2025</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                🛢️
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Старое масло</span>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                ✨
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Новое масло</span>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                🔍
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Фильтр масл.</span>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                💨
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Фильтр возд.</span>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                🌬️
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Фильтр салон.</span>
+            </div>
+            <div style="background:var(--surface); border-radius:var(--radius-sm); height:100px; display:flex; align-items:center; justify-content:center; font-size:32px; position:relative;">
+                🧾
+                <span style="position:absolute; bottom:6px; left:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 6px; border-radius:4px; color:#fff;">Чек закупки</span>
+            </div>
+        </div>
+
+        <div style="font-size:13px; color:var(--text-secondary); line-height:1.8; margin-bottom:16px;">
+            <b style="color:var(--text)">Выполненные работы:</b><br>
+            ✅ Вакуумная замена масла (откачано 3.4 л)<br>
+            ✅ Замена масляного фильтра<br>
+            ✅ Замена воздушного фильтра<br>
+            ✅ Замена салонного фильтра<br>
+            ✅ Диагностика антифриза: <span style="color:var(--green)">-36°C, норма</span><br>
+            ✅ Диагностика торм. жидкости: <span style="color:var(--red)">влага 3.2%, замена!</span><br>
+            ✅ Проверка АКБ: <span style="color:var(--green)">12.6V, ёмкость 92%</span><br><br>
+            <b style="color:var(--text)">Расходники:</b><br>
+            🛢️ Shell Helix HX8 5W-30, 4л — 2 450 ₽<br>
+            🔧 Фильтр масляный — 380 ₽<br>
+            💨 Фильтр воздушный — 520 ₽<br>
+            🌬️ Фильтр салонный — 440 ₽<br><br>
+            <b style="color:var(--text)">Мастер:</b> Дмитрий С.<br>
+            <b style="color:var(--text)">Время работы:</b> 35 минут
+        </div>
+
+        <button style="width:100%; padding:14px; background:var(--surface); border:none; border-radius:var(--radius-sm); color:var(--text); font-size:14px; font-weight:600; cursor:pointer;">📥 Скачать PDF-отчёт</button>
+        <button style="width:100%; padding:14px; background:none; border:none; color:var(--text-secondary); font-size:14px; cursor:pointer; margin-top:8px;" onclick="closeModal('modal-report')">Закрыть</button>
+    </div>
+</div>
+
+<!-- ==================== НИЖНЕЕ МЕНЮ ==================== -->
+<nav class="nav-bar">
+    <button class="nav-item active" onclick="navigate('screen-home', this)">
+        <span class="nav-item-icon">🏠</span>
+        <span class="nav-item-label">Главная</span>
+    </button>
+    <button class="nav-item" onclick="navigate('screen-history', this)">
+        <span class="nav-item-icon">📋</span>
+        <span class="nav-item-label">История</span>
+    </button>
+    <button class="nav-item" onclick="navigate('screen-order', this)">
+        <span class="nav-item-icon">🚐</span>
+        <span class="nav-item-label">Заказать</span>
+    </button>
+    <button class="nav-item" onclick="navigate('screen-about', this)">
+        <span class="nav-item-icon">ℹ️</span>
+        <span class="nav-item-label">О сервисе</span>
+    </button>
+    <button class="nav-item" onclick="navigate('screen-profile', this)">
+        <span class="nav-item-icon">👤</span>
+        <span class="nav-item-label">Профиль</span>
+    </button>
+</nav>
+
+<script>
+    // ==================== НАВИГАЦИЯ ====================
+    let currentScreen = 'screen-home';
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const screen = document.getElementById(id);
+        if (screen) {
+            screen.classList.add('active');
+            currentScreen = id;
+            window.scrollTo(0, 0);
+        }
+        // Обновляем навбар
+        const navMap = {
+            'screen-home': 0, 'screen-history': 1, 'screen-order': 2,
+            'screen-about': 3, 'screen-profile': 4
+        };
+        if (navMap[id] !== undefined) {
+            document.querySelectorAll('.nav-item').forEach((n, i) => {
+                n.classList.toggle('active', i === navMap[id]);
+            });
+        }
+    }
+
+    function navigate(screenId, btn) {
+        showScreen(screenId);
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // ==================== ГЕНЕРАЦИЯ ДАТ ====================
+    function generateDates() {
+        const container = document.getElementById('date-scroll');
+        const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+        const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+        const today = new Date();
+
+        for (let i = 0; i < 14; i++) {
+            const date = new Date(today);
+            date.setDate(today.getDate() + i);
+
+            const item = document.createElement('div');
+            item.className = 'date-item' + (i === 1 ? ' selected' : '');
+            item.innerHTML = `
+                <div class="date-item-day">${i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : days[date.getDay()]}</div>
+                <div class="date-item-num">${date.getDate()}</div>
+                <div class="date-item-month">${months[date.getMonth()]}</div>
+            `;
+            item.onclick = function() {
+                document.querySelectorAll('.date-item').forEach(d => d.classList.remove('selected'));
+                this.classList.add('selected');
+            };
+            container.appendChild(item);
+        }
+    }
+    generateDates();
+
+    // ==================== ВЫБОР ВРЕМЕНИ ====================
+    function selectTime(el) {
+        document.querySelectorAll('.time-item').forEach(t => t.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    // ==================== МОДАЛКИ ====================
+    function showMileageModal() {
+        document.getElementById('modal-mileage').classList.add('active');
+    }
+
+    function showPiggyModal() {
+        document.getElementById('modal-piggy').classList.add('active');
+    }
+
+    function showReportModal() {
+        document.getElementById('modal-report').classList.add('active');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    // Закрытие модалки кликом на оверлей
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+    });
+
+    // ==================== СОХРАНИТЬ ПРОБЕГ ====================
+    function saveMileage() {
+        const val = document.getElementById('mileage-input').value;
+        if (val && parseInt(val) > 0) {
+            const formatted = parseInt(val).toLocaleString('ru-RU').replace(/,/g, ' ');
+            document.getElementById('mileage-display').textContent = formatted;
+            closeModal('modal-mileage');
+            showToast('✅ Пробег обновлён: ' + formatted + ' км');
+        }
+    }
+
+    // ==================== КОПИЛКА ====================
+    let piggyBalance = 3200;
+    const piggyGoal = 10800;
+
+    function selectAmount(el, amount) {
+        document.querySelectorAll('.amount-preset').forEach(a => a.classList.remove('selected'));
+        el.classList.add('selected');
+        if (amount > 0) {
+            document.getElementById('piggy-amount-input').value = amount;
+        } else {
+            document.getElementById('piggy-amount-input').value = '';
+            document.getElementById('piggy-amount-input').focus();
+        }
+    }
+
+    function addToPiggy() {
+        const amount = parseInt(document.getElementById('piggy-amount-input').value);
+        if (amount && amount > 0) {
+            piggyBalance += amount;
+            const percent = Math.min(Math.round((piggyBalance / piggyGoal) * 100), 100);
+            const formatted = piggyBalance.toLocaleString('ru-RU').replace(/,/g, ' ');
+
+            document.getElementById('piggy-balance').textContent = formatted + ' ₽';
+            document.getElementById('piggy-fill').style.width = percent + '%';
+
+            if (document.getElementById('piggy-balance-detail')) {
+                document.getElementById('piggy-balance-detail').textContent = formatted + ' ₽';
+                document.getElementById('piggy-fill-detail').style.width = percent + '%';
+            }
+
+            closeModal('modal-piggy');
+            showToast('🐷 Копилка пополнена на ' + amount.toLocaleString('ru-RU') + ' ₽');
+        }
+    }
+
+    // ==================== ДЕТАЛИ ЗДОРОВЬЯ ====================
+    const healthData = {
+        oil: {
+            title: '🛢️ Моторное масло',
+            content: `
+                <div style="background:var(--yellow-bg); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px;">
+                    <div style="font-size:14px; font-weight:700; color:var(--yellow); margin-bottom:4px;">⚠️ Скоро замена</div>
+                    <div style="font-size:13px; color:var(--text-secondary);">Осталось ~1 200 км до рекомендуемого пробега замены</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+                    <b style="color:var(--text)">Текущее масло:</b> Shell Helix HX8 5W-30<br>
+                    <b style="color:var(--text)">Залито:</b> 15 мая 2025 при 62 400 км<br>
+                    <b style="color:var(--text)">Интервал:</b> 10 000 км / 12 мес<br>
+                    <b style="color:var(--text)">Следующая замена:</b> ~73 400 км или май 2026<br>
+                    <b style="color:var(--text)">Текущий пробег:</b> 67 450 км<br><br>
+                    📌 Рекомендуем запланировать замену в ближайшие 2–3 недели.
+                </div>
+                <button class="modal-btn" style="margin-top:16px;" onclick="closeModal('modal-health'); showScreen('screen-order');">Записаться на замену</button>
+            `
+        },
+        coolant: {
+            title: '❄️ Антифриз',
+            content: `
+                <div style="background:var(--green-bg); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px;">
+                    <div style="font-size:14px; font-weight:700; color:var(--green); margin-bottom:4px;">✅ В норме</div>
+                    <div style="font-size:13px; color:var(--text-secondary);">Параметры в допустимых пределах</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+                    <b style="color:var(--text)">Температура замерзания:</b> -36°C <span style="color:var(--green)">✓ норма</span><br>
+                    <b style="color:var(--text)">Тип:</b> G12+ (розовый)<br>
+                    <b style="color:var(--text)">Последняя проверка:</b> 15 мая 2025<br>
+                    <b style="color:var(--text)">Замена по регламенту:</b> 90 000 км или 6 лет<br>
+                    <b style="color:var(--text)">Следующая замена:</b> ~2025 год (по сроку)<br><br>
+                    📌 Рекомендуем контрольную проверку перед зимой (октябрь–ноябрь).
+                </div>
+            `
+        },
+        brake: {
+            title: '🛑 Тормозная жидкость',
+            content: `
+                <div style="background:var(--red-bg); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px;">
+                    <div style="font-size:14px; font-weight:700; color:var(--red); margin-bottom:4px;">🚨 Требуется замена!</div>
+                    <div style="font-size:13px; color:var(--text-secondary);">Уровень влаги превышает допустимый порог</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+                    <b style="color:var(--text)">Содержание влаги:</b> 3.2% <span style="color:var(--red)">✗ выше нормы (макс. 3%)</span><br>
+                    <b style="color:var(--text)">Тип:</b> DOT-4<br>
+                    <b style="color:var(--text)">Последняя замена:</b> май 2023 (более 2 лет назад)<br>
+                    <b style="color:var(--text)">Регламент:</b> каждые 2 года<br><br>
+                    ⚠️ <b style="color:var(--red)">Высокая влажность снижает температуру кипения</b> тормозной жидкости. При интенсивном торможении возможно образование паровых пробок и отказ тормозов.<br><br>
+                    📌 Замена тормозной жидкости выполняется на подъёмнике. Мы направим вас к проверенному партнёру-СТО.
+                </div>
+                <button class="modal-btn" style="margin-top:16px; background:linear-gradient(135deg, #ff1744, #ff5252);" onclick="closeModal('modal-health'); showToast('📞 Партнёр-СТО «АвтоМастер» свяжется с вами в течение часа');">Записаться к партнёру-СТО</button>
+            `
+        },
+        battery: {
+            title: '🔋 Аккумулятор (АКБ)',
+            content: `
+                <div style="background:var(--green-bg); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px;">
+                    <div style="font-size:14px; font-weight:700; color:var(--green); margin-bottom:4px;">✅ В норме</div>
+                    <div style="font-size:13px; color:var(--text-secondary);">Батарея в хорошем состоянии</div>
+                </div>
+                <div style="font-size:13px; color:var(--text-secondary); line-height:1.8;">
+                    <b style="color:var(--text)">Напряжение:</b> 12.6V <span style="color:var(--green)">✓ норма (12.4–12.8V)</span><br>
+                    <b style="color:var(--text)">Ёмкость:</b> 92% от номинала <span style="color:var(--green)">✓ отлично</span><br>
+                    <b style="color:var(--text)">Ток холодной прокрутки:</b> 530A (номинал 600A) <span style="color:var(--green)">✓ норма</span><br>
+                    <b style="color:var(--text)">Возраст АКБ:</b> ~3 года<br>
+                    <b style="color:var(--text)">Последняя проверка:</b> 15 мая 2025 (нагрузочная вилка)<br><br>
+                    📌 АКБ в отличном состоянии. Рекомендуем повторную проверку перед зимой. Средний срок службы — 4–5 лет.
+                </div>
+            `
+        }
+    };
+
+    function showHealthDetail(key) {
+        const data = healthData[key];
+        if (data) {
+            document.getElementById('health-modal-title').innerHTML = data.title;
+            document.getElementById('health-modal-content').innerHTML = data.content;
+            document.getElementById('modal-health').classList.add('active');
+        }
+    }
+
+    // ==================== ПОДТВЕРЖДЕНИЕ ЗАКАЗА ====================
+    function confirmOrder() {
+        const selectedDate = document.querySelector('.date-item.selected');
+        const selectedTime = document.querySelector('.time-item.selected');
+
+        if (!selectedDate || !selectedTime) {
+            showToast('⚠️ Выберите дату и время');
+            return;
+        }
+
+        const dateText = selectedDate.querySelector('.date-item-day').textContent + ', ' +
+                          selectedDate.querySelector('.date-item-num').textContent + ' ' +
+                          selectedDate.querySelector('.date-item-month').textContent;
+        const timeText = selectedTime.textContent;
+
+        document.getElementById('success-date').textContent = dateText + ' в ' + timeText;
+        document.getElementById('success-screen').classList.add('active');
+    }
+
+    function closeSuccess() {
+        document.getElementById('success-screen').classList.remove('active');
+        showScreen('screen-home');
+        showToast('🚐 Мастер приедет в назначенное время');
+    }
+
+    // ==================== ТАБЫ ИСТОРИИ ====================
+    function switchTab(btn, tabId) {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        // Для демо просто показываем/скрываем — в реальном приложении будет фильтрация
+        showToast('Фильтр: ' + btn.textContent);
+    }
+
+    // ==================== ТОСТ-УВЕДОМЛЕНИЯ ====================
+    function showToast(message) {
+        // Удаляем предыдущий тост если есть
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        toast.style.cssText = `
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card);
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 5000;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            animation: slideDown 0.3s ease, slideDown 0.3s ease 2.5s reverse forwards;
+            max-width: calc(100% - 40px);
+            text-align: center;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        `;
+        document.body.appendChild(toast);
+
+        // Добавляем анимацию
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideDown {
+                from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+                to { opacity: 1; transform: translateX(-50%) translateY(0); }
+            }
+        `;
+        if (!document.querySelector('#toast-style')) {
+            style.id = 'toast-style';
+            document.head.appendChild(style);
+        }
+
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, 3000);
+    }
+
+    // ==================== SWIPE ДЛЯ МОДАЛОК ====================
+    document.querySelectorAll('.modal').forEach(modal => {
+        let startY = 0;
+        let currentY = 0;
+
+        modal.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+        });
+
+        modal.addEventListener('touchmove', (e) => {
+            currentY = e.touches[0].clientY;
+            const diff = currentY - startY;
+            if (diff > 0 && modal.scrollTop <= 0) {
+                modal.style.transform = `translateY(${diff}px)`;
+            }
+        });
+
+        modal.addEventListener('touchend', () => {
+            const diff = currentY - startY;
+            if (diff > 100) {
+                modal.parentElement.classList.remove('active');
+            }
+            modal.style.transform = '';
+            startY = 0;
+            currentY = 0;
+        });
+    });
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+    console.log('🚐 Гараж в кармане — Цифровой Масляный Консьерж');
+    console.log('📱 Приложение загружено');
+</script>
+
+</body>
+</html>
